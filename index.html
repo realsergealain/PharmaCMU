@@ -126,7 +126,7 @@ button{font-family:inherit;}
 .nav-item:active{transform:scale(.98);}
 .nav-item.active{background:var(--brand); color:#fff; font-weight:600;}
 .nav-item .ic{width:20px; text-align:center; font-size:15px; flex-shrink:0;}
-.nav-item .lbl{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.nav-item .lbl{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .nav-item .count{
   font-size:11.5px; padding:1px 7px; border-radius:20px;
   background:var(--bg); color:var(--text-muted); font-weight:700;
@@ -713,12 +713,10 @@ const Render = {
     const nav = document.getElementById('familyNav');
     nav.innerHTML = familles().map(([nom, count]) => {
       const codes = codesCim10(nom);
-      const mini = codes.length ? `<span class="cim-mini" title="${codes.length} code(s) CIM-10 associés">${codes[0].code}${codes.length>1 ? '…' : ''}</span>` : '';
-      return `
+          return `
       <div class="nav-item ${State.view===nom ? 'active':''}" data-view="${encodeURIComponent(nom)}">
         <span class="ic">${iconeFamille(nom)}</span>
         <span class="lbl">${nom}</span>
-        ${mini}
         <span class="count">${count}</span>
       </div>`;
     }).join('');
