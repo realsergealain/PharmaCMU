@@ -573,17 +573,17 @@ button{font-family:inherit;}
 <nav class="bottom-nav" id="bottomNav">
   <div class="bottom-nav-inner">
     <button class="bn-item" data-bnview="all">
-      <span class="bn-ic">🏠</span><span class="bn-lbl">Accueil</span>
+      <span class="bn-ic">�</span><span class="bn-lbl">Accueil</span>
     </button>
     <button class="bn-item" data-bnview="familles">
-      <span class="bn-ic">🗂️</span><span class="bn-lbl">Familles</span>
+      <span class="bn-ic">📂</span><span class="bn-lbl">Familles</span>
     </button>
     <button class="bn-item" data-bnview="favoris">
       <span class="bn-ic">⭐</span><span class="bn-lbl">Favoris</span>
       <span class="bn-badge" id="bnFavBadge" style="display:none;">0</span>
     </button>
     <button class="bn-item" data-bnview="search">
-      <span class="bn-ic">🔍</span><span class="bn-lbl">Recherche</span>
+      <span class="bn-ic">🔎</span><span class="bn-lbl">Recherche</span>
     </button>
     <button class="bn-item" data-bnview="about">
       <span class="bn-ic">ℹ️</span><span class="bn-lbl">À propos</span>
@@ -650,6 +650,7 @@ const State = {
   forme: '',
   sort: null,              // null | 'az' | 'za'
   favoris: Store.getFavoris(),
+  sidebarOpen: false,
 };
 
 /* ---------------------------- MODULE: HELPERS --------------------------- */
@@ -758,9 +759,13 @@ const Render = {
   },
 
   bottomNav(){
+    const aboutOpen = document.getElementById('aboutOverlay').classList.contains('open');
     document.querySelectorAll('.bn-item[data-bnview]').forEach(btn=>{
       const v = btn.dataset.bnview;
-      const isActive = (v === 'all' && State.view === 'all') || (v === 'favoris' && State.view === 'favoris');
+      const isActive = (v === 'all' && State.view === 'all') ||
+                       (v === 'favoris' && State.view === 'favoris') ||
+                       (v === 'familles' && State.sidebarOpen) ||
+                       (v === 'about' && aboutOpen);
       btn.classList.toggle('active', isActive);
     });
   },
@@ -1016,31 +1021,48 @@ function initEvents(){
     if(!btn) return;
     const v = btn.dataset.bnview;
     if(v === 'all'){
+      closeSidebarMobile();
+      AboutModal.close();
       State.view = 'all';
       refreshAll();
       window.scrollTo({top:0, behavior:'smooth'});
     } else if(v === 'favoris'){
+      closeSidebarMobile();
+      AboutModal.close();
       State.view = 'favoris';
       refreshAll();
       window.scrollTo({top:0, behavior:'smooth'});
     } else if(v === 'familles'){
-      openSidebarMobile();
+      if(State.sidebarOpen) closeSidebarMobile();
+      else openSidebarMobile();
     } else if(v === 'search'){
+      closeSidebarMobile();
+      AboutModal.close();
       window.scrollTo({top:0, behavior:'smooth'});
       setTimeout(()=>document.getElementById('searchInput').focus(), 250);
     } else if(v === 'about'){
-      AboutModal.open();
+      if(document.getElementById('aboutOverlay').classList.contains('open')){
+        AboutModal.close();
+      } else {
+        closeSidebarMobile();
+        AboutModal.open();
+      }
     }
+    Render.bottomNav();
   });
 }
 
 function openSidebarMobile(){
+  State.sidebarOpen = true;
   document.getElementById('sidebar').classList.add('open');
   document.getElementById('overlayBg').classList.add('show');
+  Render.bottomNav();
 }
 function closeSidebarMobile(){
+  State.sidebarOpen = false;
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('overlayBg').classList.remove('show');
+  Render.bottomNav();
 }
 
 /* ---------------------------- MODULE: INIT ------------------------------ */
